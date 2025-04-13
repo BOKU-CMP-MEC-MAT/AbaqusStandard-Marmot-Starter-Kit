@@ -1,0 +1,103 @@
+** This is the UEL defitinition. It defines the number of nodes, the degree of freedom,
+** the number of properties and the number of variables. 
+** It does not say anything about the actual properties which are defined in the UEL property section.
+** The name U020 is abitrary, it can be any U + four digit number.
+** variables  8 [qps] * ( 4 [GCDP sdv] + 6 [stress] + 6 [strain] ) = 128 in total
+*USER ELEMENT, UNSYMM, TYPE=U020, NODES=20, COORDINATES=3, PROPERTIES=24, VARIABLES=128, I PROPERTIES=5
+1,2,3
+2,1,2,3
+3,1,2,3
+4,1,2,3
+5,1,2,3
+6,1,2,3
+7,1,2,3
+8,1,2,3
+9,1,2,3
+10,1,2,3
+11,1,2,3
+12,1,2,3
+13,1,2,3
+14,1,2,3
+15,1,2,3
+16,1,2,3
+17,1,2,3
+18,1,2,3
+19,1,2,3
+20,1,2,3
+1,11
+2,11
+3,11
+4,11
+5,11
+6,11
+7,11
+8,11
+9,11
+10,11
+11,11
+12,11
+13,11
+14,11
+15,11
+16,11
+17,11
+18,11
+19,11
+20,11
+** Here we define the UEL property for an actual section/elset.
+*include, input=mesh.inp
+*UEL PROPERTY, ELSET=concrete
+** ALWAYS EXACTLY 8 PARAMETERS PER LINE!
+** First are the material (GCDP) properties, then the element properties (none in this case)
+****1****,  ****2****,  ****3****,  ****4****,  ****5****,  ****6****,  ****7****,  ****8****,  
+**E         nu          fcy         fcu         fbu         ftu         Df          Ah
+25850,      0.18,       10.33,      31.0,       35.96,      2.70,       0.85,       0.08,
+**Bh        Ch          Dh          As          epsF,       lDamage     m           maxDmg
+0.003,      2.0,        0.000001,   15,         0.0017,     4,          1.00,       0.99,
+**drvdvMthd dTThrshHold density     UNUSED      UNUSED      UNUSED      UNUSED      UNUSED
+0,          1e-12,      3e-9,       0,          0,          0,          0,          0.0,
+**
+** INTEGER PROPERTIES come always after the real (float) properties
+**
+** el-code  mat-code    nPropEl     nPropMat    addDef      
+11412016,   114155,     1,         23,          0
+*material, name=reinforced_concrete_material
+*elastic
+25800, 0.18
+*solid section, elset=reinforced_concrete, material=reinforced_concrete_material
+** BOUNDARY CONDITIONS
+** 
+** Name: bcBottom Type: Displacement/Rotation
+*Boundary
+nset_bottom, 1, 1
+nset_bottom, 2, 2
+nset_back, 3, 3
+** Name: bcLoad Type: Displacement/Rotation
+*Boundary
+nset_load_application, 2, 2
+** ----------------------------------------------------------------
+** 
+** STEP: stepLoad
+** 
+*Step, name=stepLoad, inc=1000
+*Static
+0.01, 1., 1e-05, 0.01
+** 
+** BOUNDARY CONDITIONS
+** 
+** Name: bcLoad Type: Displacement/Rotation
+*Boundary, type=displacement
+nset_load_application, 2, 2, 2
+** 
+** OUTPUT REQUESTS
+** 
+** .fil files are huge, so we only write as few as possible
+*node file, frequency=10
+U, NT
+*node file, frequency=10, nset=nset_bottom
+RF
+*el file, elset=reinforced_concrete, frequency=10
+S, E, 
+*el file, elset=concrete, frequency=10
+SDV
+*End Step
